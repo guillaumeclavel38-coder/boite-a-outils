@@ -40,9 +40,17 @@
     }));
   }
 
+  // Nombre de passants choisi, retenu pour la prochaine fois.
+  const nombre = () => +document.querySelector('input[name=nombre]:checked').value;
+  const libelle = () => { const n = nombre(); $('tirer').textContent = `Tirer ${n} passant${n > 1 ? 's' : ''} et copier`; };
+  const n0 = lireJson('nombre-passants', 4);
+  const r0 = document.querySelector(`input[name=nombre][value="${n0}"]`); if (r0) r0.checked = true;
+  libelle();
+  $('nombre').addEventListener('change', () => { libelle(); ecrireJson('nombre-passants', nombre()); });
+
   $('tirer').addEventListener('click', () => {
     const anciens = lireJson('tenues', []);
-    const gens = tirer(anciens);
+    const gens = tirer(anciens, nombre());
     ecrireJson('tenues', [...anciens, ...gens.map(g => g.cle)].slice(-400));
     const tirage = { date: Date.now(), passants: gens.map(g => g.texte), prompt: prompt(gens) };
     ecrireJson(HIST, [tirage, ...lireJson(HIST, [])].slice(0, MAX_HIST));

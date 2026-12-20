@@ -82,7 +82,7 @@ const CHAUSSURES = [
   { t: 'bottes en caoutchouc blanches, pantalon rentré dedans', travail: true },
   { t: 'chaussures de chantier montantes jika-tabi bleues à semelle en caoutchouc', travail: true, s: 'h', min: 18 }
 ];
-// 1 à 3 passants sur 4 portent une ceinture. Teintes discrètes : une ceinture rouge ou blanche attire trop l'œil.
+// 1 à 3 passants sur 4 portent une ceinture (au moins 1 dès 2 passants, jamais tous). Teintes discrètes : une ceinture rouge ou blanche attire trop l'œil.
 const CEINTURES = ['ceinture en cuir marron', 'ceinture en cuir brun foncé', 'ceinture en cuir fauve', 'ceinture tressée marron', 'ceinture en toile beige', 'ceinture en toile kaki'];
 const SANS_CEINTURE = 'sans ceinture';
 const AGES = [[16, 25], [26, 40], [41, 60], [61, 80]];
@@ -101,7 +101,8 @@ const melange = l => { const r = [...l]; for (let i = r.length - 1; i > 0; i--) 
 const accord = (t, s) => s === 'f' ? t.replace(/\(e\)/g, 'e') : t.replace(/\(e\)/g, '');
 const convient = (o, p) => (!o.s || o.s === p.s) && (!o.min || p.age >= o.min) && (!o.max || p.age <= o.max);
 
-function tirer(anciens = []) {
+// n : nombre de passants, de 1 à 4. Chacun a sa tranche d'âge ; hommes et femmes aussi équilibrés que possible.
+function tirer(anciens = [], n = 4) {
   for (let essai = 0; essai < 500; essai++) {
     const pris = new Set(), familles = new Set();
     const choisir = (liste, p, test = () => true) => {
@@ -109,11 +110,13 @@ function tirer(anciens = []) {
       if (o) pris.add(o.t);
       return o;
     };
-    const sexes = melange(['h', 'h', 'f', 'f']);
+    const alterne = melange(['h', 'f']);
+    const sexes = melange(Array.from({ length: n }, (_, i) => alterne[i % 2]));
+    const ages = melange(AGES).slice(0, n).sort((x, y) => x[0] - y[0]);
     const corps = melange(CORPULENCES), visages = melange(VISAGES);
-    const nb = 1 + hasard(3);
-    const tailles = melange([...melange(CEINTURES).slice(0, nb), ...Array(4 - nb).fill(SANS_CEINTURE)]);
-    const gens = AGES.map(([a, b], i) => {
+    const nb = n === 1 ? hasard(2) : 1 + hasard(n - 1);
+    const tailles = melange([...melange(CEINTURES).slice(0, nb), ...Array(n - nb).fill(SANS_CEINTURE)]);
+    const gens = ages.map(([a, b], i) => {
       const p = { s: sexes[i], age: a + hasard(b - a + 1) };
       const coiffure = choisir(COIFFURES, p), haut = choisir(HAUTS, p), bas = choisir(BAS, p);
       if (!coiffure || !haut || !bas) return null;
@@ -141,12 +144,16 @@ function tirer(anciens = []) {
 // Consigne qui a marché le 18/12 (24 images, GPT Image 2.5), adaptée à reference_passant.png. La garder en anglais.
 const CONSIGNE = `Use the reference image as the exact model for the drawing style, coloring, edges, A-pose, hands, feet, framing and plain gray background. Replace the person completely with the one described above: different face, age, build, hairstyle, clothes, colors and shoes. Do not keep the shirt, trousers, belt, boots, hair or face of the reference. EDGES: painted without line art, every edge, fold, seam, pocket, finger and collar is shown only by a darker tone of its own local color. No black or dark gray outline anywhere. Only the eyes, eyebrows, nostrils and mouth line are dark and sharp. LEGS AND FEET: legs are parallel vertical columns with a clear strip of background between them. Both feet point straight at the camera, perfectly parallel, each shoe seen exactly from the front, strongly foreshortened, not duck feet. ARMS AND HANDS: symmetrical A-pose, arms straight at 45 degrees, wide empty space between arms and torso, back of the hands toward the viewer, all five fingers straight, fanned apart and visible, thumbs on the inner side. Palms never face the viewer. FACE: gritty 1990s Japanese seinen OVA anime, adult realistic proportions, small head, narrow eyes with heavy upper eyelids and small irises, long well-defined nose, marked cheekbones, clean jaw. Gentle, calm, ordinary expression, soft relaxed eyebrows, not angry, not a thug. No big round eyes, no baby face. AGE AND BUILD: both must be obvious at first glance. From 50 years old, clear wrinkles around the eyes and mouth and visible gray hair; from 65, deep wrinkles and thinner neck and arms. Thin, stout, stocky or broad bodies keep a clearly different silhouette. CLOTHES: exactly as described, summer 1988, top neatly tucked in, close to the body, few folds, nothing hanging, no bag, no jewelry, no glasses, no logo, no text. A belt only if the description gives one. SHOES: real outdoor footwear, solid, with a thick sole in a different color. Never slippers, no laces. COLORS: deep, muted and slightly warm, never pastel, never bright, no black garment. SHADING: flat cel-shaded colors with a few light single-tone crisp shadows, no dark shadow under the chin, nose or hair. VIEW: strict orthographic front view, full body from head to feet, centered, nothing cropped, no floor, no cast shadow.`;
 
-const prompt = gens => `Crée 4 passants pour mon jeu : 4 images séparées, un seul personnage par image. Aucun modèle 3D.
+// Le texte pour 4 passants est celui essayé dans Tripo ; de 1 à 3, seuls les nombres et les accords changent.
+const prompt = gens => {
+  const n = gens.length, un = n === 1;
+  return `Crée ${un ? '1 passant pour mon jeu : 1 image, un seul personnage' : `${n} passants pour mon jeu : ${n} images séparées, un seul personnage par image`}. Aucun modèle 3D.
 
-RÉGLAGES : 4 blocs « Generate Image », chacun relié à reference_passant.png et à aucune autre image. Modèle GPT Image 2.5, format 3:4, 1 image par bloc.
+RÉGLAGES : ${un ? '1 bloc « Generate Image », relié' : `${n} blocs « Generate Image », chacun relié`} à reference_passant.png et à aucune autre image. Modèle GPT Image 2.5, format 3:4, 1 image par bloc.
 
-LES 4 PASSANTS : des habitants japonais ordinaires d'une ville du bord de mer, à l'été 1988. Traduis chaque description en anglais sans rien enlever, ajouter ni changer. Les phrases déjà en anglais sont à recopier mot pour mot.
+${un ? "LE PASSANT : un habitant japonais ordinaire d'une ville du bord de mer, à l'été 1988. Traduis la description" : `LES ${n} PASSANTS : des habitants japonais ordinaires d'une ville du bord de mer, à l'été 1988. Traduis chaque description`} en anglais sans rien enlever, ajouter ni changer. Les phrases déjà en anglais sont à recopier mot pour mot.
 ${gens.map((g, i) => `${'ABCD'[i]} : ${g.texte}${g.precisions ? ' ' + g.precisions : ''}`).join('\n')}
 
-CONSIGNE DE CHAQUE IMAGE : la description du passant, puis tout le texte anglais ci-dessous, recopié mot pour mot, sans le résumer ni le raccourcir. Fais une seule image par passant : ne relance et ne refais aucune image de toi-même.
+CONSIGNE DE ${un ? "L'IMAGE" : 'CHAQUE IMAGE'} : la description du passant, puis tout le texte anglais ci-dessous, recopié mot pour mot, sans le résumer ni le raccourcir. Fais une seule image par passant : ne relance et ne refais aucune image de toi-même.
 "${CONSIGNE}"`;
+};

@@ -19,8 +19,14 @@
 <body><main>
 <a class="retour" href="../">← Outils</a>
 <h1>Générateur de passants <span class="hors-ligne" id="connexion"></span></h1>
-<p class="pale">Tire 4 passants au hasard (2 hommes, 2 femmes, de 16 à 80 ans) et copie le prompt pour Tripo. Marche sans connexion.</p>
+<p class="pale">Tire de 1 à 4 passants au hasard (hommes et femmes, de 16 à 80 ans) et copie le prompt pour Tripo. Marche sans connexion.</p>
 
+<fieldset class="nombre" id="nombre"><legend>Combien de passants ?</legend>
+<label><input type="radio" name="nombre" value="1"><span>1</span></label>
+<label><input type="radio" name="nombre" value="2"><span>2</span></label>
+<label><input type="radio" name="nombre" value="3"><span>3</span></label>
+<label><input type="radio" name="nombre" value="4" checked><span>4</span></label>
+</fieldset>
 <button type="button" class="principal" id="tirer">Tirer 4 passants et copier</button>
 <span id="etat" role="status"></span>
 <ol class="passants" id="liste"></ol>
@@ -46,7 +52,7 @@
 <ol>
 <li>Ouvrir un canvas dans Tripo et joindre <code>reference_passant.png</code>.</li>
 <li>Coller le prompt dans le chat de Tripo (le bouton jaune l'a déjà copié).</li>
-<li>Si l'agent montre un plan, vérifier qu'il annonce 4 images et aucune 3D, puis « Continue ». Il s'arrête après chaque image : « Continue » encore, jusqu'à la quatrième.</li>
+<li>Si l'agent montre un plan, vérifier qu'il annonce autant d'images que de passants et aucune 3D, puis « Continue ». Il s'arrête après chaque image : « Continue » encore, jusqu'à la dernière.</li>
 <li>S'il veut refaire une image déjà bonne : « Cette image est validée, passe au passant suivant. »</li>
 <li>Surveiller les crédits en haut : les images doivent rester à 0.</li>
 </ol>

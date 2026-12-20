@@ -21,6 +21,13 @@ button:active,.bouton:active{transform:translateY(1px)}
 .principal:active{background:var(--jaune-clair)}
 .rangee{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
 .rangee>*{flex:1 1 140px}
+.nombre{border:0;padding:0;margin:4px 0 14px}
+.nombre legend{padding:0;margin-bottom:8px;color:var(--pale);font-size:14px}
+.nombre label{display:inline-block;margin:0 6px 0 0}
+.nombre input{position:absolute;opacity:0;pointer-events:none}
+.nombre span{display:inline-grid;place-items:center;width:56px;height:48px;border:1px solid var(--bord);border-radius:10px;background:#23242c;color:#f1edf3;font-weight:700;font-size:18px;cursor:pointer}
+.nombre input:checked+span{background:var(--jaune);border-color:var(--jaune);color:#17191d}
+.nombre input:focus-visible+span{outline:2px solid var(--jaune);outline-offset:2px}
 #etat{display:block;min-height:1.6em;margin:10px 0 0;font-weight:600}
 #etat.ok{color:#8fd19e}#etat.erreur{color:#f0a0a0}
 ol.passants{padding-left:24px;margin:10px 0 18px}
