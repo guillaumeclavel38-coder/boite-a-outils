@@ -85,7 +85,17 @@ const CHAUSSURES = [
 // 1 à 3 passants sur 4 portent une ceinture (au moins 1 dès 2 passants, jamais tous). Teintes discrètes : une ceinture rouge ou blanche attire trop l'œil.
 const CEINTURES = ['ceinture en cuir marron', 'ceinture en cuir brun foncé', 'ceinture en cuir fauve', 'ceinture tressée marron', 'ceinture en toile beige', 'ceinture en toile kaki'];
 const SANS_CEINTURE = 'sans ceinture';
-const AGES = [[16, 25], [26, 40], [41, 60], [61, 80]];
+// Population du Japon au 1er juillet 1988, en milliers, âge par âge de 16 à 80 ans (ONU, World Population Prospects 2022).
+// Le creux à 22 ans est réel : peu de naissances en 1966, année du « cheval de feu ».
+const AGE_MIN = 16;
+const POP_1988 = [2012, 1953, 1903, 1855, 1854, 1905, 1409, 1774, 1716, 1647, 1595, 1563, 1569, 1590, 1605, 1509, 1579, 1633, 1633, 1695, 1810, 1916, 2070, 2390, 2443, 2356, 1717, 1536, 1806, 1871, 1898, 1912, 1766, 1548, 1567, 1654, 1693, 1657, 1600, 1576, 1561, 1527, 1473, 1433, 1395, 1363, 1337, 1266, 1170, 1079, 1008, 943, 944, 821, 786, 778, 769, 735, 718, 678, 650, 599, 549, 509, 454];
+const somme = l => l.reduce((x, y) => x + y, 0);
+const AGE_MOYEN_1988 = somme(POP_1988.map((p, i) => p * (AGE_MIN + i))) / somme(POP_1988);
+// Tranches du compteur ; leur part de la population de 1988 vient de POP_1988.
+const TRANCHES = [[16, 24], [25, 39], [40, 54], [55, 64], [65, 80]].map(([a, b]) => {
+  const poids = POP_1988.slice(a - AGE_MIN, b - AGE_MIN + 1);
+  return { a, b, poids, part: somme(poids) / somme(POP_1988) };
+});
 // Phrases qui ont corrigé les défauts du 2e tirage (18/12). En anglais, à recopier telles quelles ; ajoutées seulement aux passants concernés.
 const precisions = (p, corps, coiffure, chaussures) => [
   corps.includes('petit ventre') && 'Small round belly that clearly fills the front of the top and rests above the waistband, soft untrained arms and chest, not athletic.',
@@ -97,12 +107,26 @@ const precisions = (p, corps, coiffure, chaussures) => [
 ].filter(Boolean).join(' ');
 
 const hasard = n => Math.floor(Math.random() * n);
+// Indice tiré au hasard, en proportion des poids donnés.
+const pondere = poids => { let r = Math.random() * somme(poids), i = 0; while (i < poids.length - 1 && (r -= poids[i]) >= 0) i++; return poids[i] > 0 ? i : poids.findIndex(p => p > 0); };
+// Tranche de chaque passant : au hasard, en proportion du retard de chaque tranche sur 1988, compte tenu des passants déjà tirés.
+// Une tranche en avance n'est pas tirée ; au fil des tirages, le compteur rejoint la population réelle.
+function tranches(compte, n) {
+  const c = [...compte.tranches], res = [];
+  for (let k = 1; k <= n; k++) {
+    const i = pondere(TRANCHES.map((t, j) => Math.max(0, t.part * (compte.total + k) - c[j])));
+    c[i]++; res.push(i);
+  }
+  return res;
+}
+const COMPTE_VIDE = () => ({ total: 0, sommeAges: 0, tranches: TRANCHES.map(() => 0) });
 const melange = l => { const r = [...l]; for (let i = r.length - 1; i > 0; i--) { const j = hasard(i + 1); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 const accord = (t, s) => s === 'f' ? t.replace(/\(e\)/g, 'e') : t.replace(/\(e\)/g, '');
 const convient = (o, p) => (!o.s || o.s === p.s) && (!o.min || p.age >= o.min) && (!o.max || p.age <= o.max);
 
-// n : nombre de passants, de 1 à 4. Chacun a sa tranche d'âge ; hommes et femmes aussi équilibrés que possible.
-function tirer(anciens = [], n = 4) {
+// n : nombre de passants, de 1 à 4. Âges selon 1988 et le compteur ; hommes et femmes aussi équilibrés que possible.
+function tirer(anciens = [], n = 4, compte = COMPTE_VIDE()) {
+  const lesTranches = tranches(compte, n);
   for (let essai = 0; essai < 500; essai++) {
     const pris = new Set(), familles = new Set();
     const choisir = (liste, p, test = () => true) => {
@@ -112,12 +136,12 @@ function tirer(anciens = [], n = 4) {
     };
     const alterne = melange(['h', 'f']);
     const sexes = melange(Array.from({ length: n }, (_, i) => alterne[i % 2]));
-    const ages = melange(AGES).slice(0, n).sort((x, y) => x[0] - y[0]);
+    const ages = lesTranches.map(i => ({ i, age: TRANCHES[i].a + pondere(TRANCHES[i].poids) })).sort((x, y) => x.age - y.age);
     const corps = melange(CORPULENCES), visages = melange(VISAGES);
     const nb = n === 1 ? hasard(2) : 1 + hasard(n - 1);
     const tailles = melange([...melange(CEINTURES).slice(0, nb), ...Array(n - nb).fill(SANS_CEINTURE)]);
-    const gens = ages.map(([a, b], i) => {
-      const p = { s: sexes[i], age: a + hasard(b - a + 1) };
+    const gens = ages.map(({ i: tranche, age }, i) => {
+      const p = { s: sexes[i], age };
       const coiffure = choisir(COIFFURES, p), haut = choisir(HAUTS, p), bas = choisir(BAS, p);
       if (!coiffure || !haut || !bas) return null;
       const ch = melange(COULEURS_HAUT).find(c => !familles.has(c[1]));
@@ -131,7 +155,7 @@ function tirer(anciens = [], n = 4) {
       const cheveux = p.age < 45 ? 'noirs' : p.age < 62 ? 'noirs avec un peu de gris' : p.age < 72 ? 'gris' : 'blancs';
       const tenue = haut.t.replace('{c}', ch[0]) + ', ' + bas.t.replace('{c}', cb[0]);
       return {
-        cle: tenue,
+        cle: tenue, tranche, age,
         precisions: precisions(p, corps[i], coiffure.t, chaussures.t),
         texte: `${p.s === 'f' ? 'femme' : 'homme'} de ${p.age} ans, ${accord(corps[i], p.s)}, ${visages[i]}, ${coiffure.t} (cheveux ${cheveux}), ${tenue}, ${tailles[i]}, ${chaussures.t}${chaussures.ch && !bas.long ? ', chaussettes blanches courtes' : ''}.`
       };

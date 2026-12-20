@@ -19,7 +19,7 @@
 <body><main>
 <a class="retour" href="../">← Outils</a>
 <h1>Générateur de passants <span class="hors-ligne" id="connexion"></span></h1>
-<p class="pale">Tire de 1 à 4 passants au hasard (hommes et femmes, de 16 à 80 ans) et copie le prompt pour Tripo. Marche sans connexion.</p>
+<p class="pale">Tire de 1 à 4 passants au hasard (hommes et femmes, de 16 à 80 ans) et copie le prompt pour Tripo. Les âges suivent la population japonaise de 1988 : chaque tirage complète les tranches d'âge en retard (voir le compteur). Marche sans connexion.</p>
 
 <fieldset class="nombre" id="nombre"><legend>Combien de passants ?</legend>
 <label><input type="radio" name="nombre" value="1"><span>1</span></label>
@@ -33,6 +33,14 @@
 <label for="texte">Prompt complet</label>
 <textarea id="texte" readonly placeholder="Le prompt apparaîtra ici après le tirage."></textarea>
 <div class="rangee"><button type="button" id="recopier" disabled>Copier à nouveau</button><button type="button" id="partager-texte" hidden>Envoyer le prompt…</button></div>
+
+<h2>Compteur des âges</h2>
+<div class="carte compteur">
+  <p id="moyenne"></p>
+  <ul id="compteur"></ul>
+  <p class="pale">Barre jaune : passants tirés ; trait blanc : part dans la population du Japon au 1er juillet 1988 (ONU, <i>World Population Prospects 2022</i>). C'est la population entière, pas un comptage dans la rue. Le compteur est propre à ce téléphone et compte tous les tirages, même ceux qui n'ont pas servi dans Tripo.</p>
+  <div class="rangee"><button type="button" id="zero">Remettre le compteur à zéro</button></div>
+</div>
 
 <h2>Image de référence</h2>
 <div class="carte reference">

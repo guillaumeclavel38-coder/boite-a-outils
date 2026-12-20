@@ -41,6 +41,12 @@ label{display:block;margin:6px 0;color:var(--pale);font-size:14px}
 details{background:var(--carte);border:1px solid var(--bord);border-radius:12px;padding:10px 14px;margin-bottom:10px}
 summary{cursor:pointer;font-weight:600}
 details ol{padding-left:22px;font-size:14px}
+.compteur ul{list-style:none;padding:0;margin:6px 0 14px;display:grid;gap:12px}
+.compteur li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px}
+.compteur li .chiffres{color:var(--pale);text-align:right}
+.piste{grid-column:1/-1;position:relative;height:12px;border-radius:4px;background:#ffffff0d}
+.piste .tires{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--jaune)}
+.piste .cible{position:absolute;top:-3px;bottom:-3px;width:2px;background:#f5f1f6}
 code{background:#ffffff0d;border-radius:5px;padding:1px 5px;font-size:.92em}
 #bandeau{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:none;gap:12px;align-items:center;justify-content:space-between;background:#2b2c35;border:1px solid var(--bord);border-radius:12px;padding:10px 12px;box-shadow:0 10px 40px #000a;z-index:9}
 #bandeau.visible{display:flex}

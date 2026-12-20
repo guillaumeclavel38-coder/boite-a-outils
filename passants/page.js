@@ -48,9 +48,37 @@
   libelle();
   $('nombre').addEventListener('change', () => { libelle(); ecrireJson('nombre-passants', nombre()); });
 
+  // Compteur des âges déjà tirés sur ce téléphone : le tirage complète les tranches en retard sur 1988.
+  const lireCompte = () => { const c = lireJson('compteur-ages', null); return c && c.tranches && c.tranches.length === TRANCHES.length ? c : COMPTE_VIDE(); };
+  let compte = lireCompte();
+  const pc = x => `${Math.round(x * 100)} %`;
+  function dessinerCompteur() {
+    const moy = Math.round(AGE_MOYEN_1988);
+    $('moyenne').textContent = compte.total
+      ? `${compte.total} passant${compte.total > 1 ? 's' : ''} tiré${compte.total > 1 ? 's' : ''}, âge moyen ${Math.round(compte.sommeAges / compte.total)} ans (Japon 1988, de 16 à 80 ans : ${moy} ans).`
+      : `Aucun passant tiré pour l'instant. Âge moyen au Japon en 1988, de 16 à 80 ans : ${moy} ans.`;
+    $('compteur').replaceChildren(...TRANCHES.map((t, i) => {
+      const li = document.createElement('li'), part = compte.total ? compte.tranches[i] / compte.total : 0;
+      const nom = document.createElement('span'); nom.textContent = `${t.a} à ${t.b} ans`;
+      const chiffres = document.createElement('span'); chiffres.className = 'chiffres';
+      chiffres.textContent = `${compte.tranches[i]} tiré${compte.tranches[i] > 1 ? 's' : ''} (${pc(part)}) · 1988 : ${pc(t.part)}`;
+      const piste = document.createElement('div'), tires = document.createElement('div'), cible = document.createElement('div');
+      piste.className = 'piste'; tires.className = 'tires'; cible.className = 'cible';
+      tires.style.width = `${Math.min(100, part / 0.4 * 100)}%`; cible.style.left = `${t.part / 0.4 * 100}%`;
+      piste.append(tires, cible); li.append(nom, chiffres, piste);
+      return li;
+    }));
+  }
+  $('zero').addEventListener('click', () => {
+    if (!confirm('Remettre le compteur des âges à zéro ?')) return;
+    compte = COMPTE_VIDE(); ecrireJson('compteur-ages', compte); dessinerCompteur();
+  });
+
   $('tirer').addEventListener('click', () => {
     const anciens = lireJson('tenues', []);
-    const gens = tirer(anciens, nombre());
+    const gens = tirer(anciens, nombre(), compte);
+    gens.forEach(g => { compte.total++; compte.sommeAges += g.age; compte.tranches[g.tranche]++; });
+    ecrireJson('compteur-ages', compte); dessinerCompteur();
     ecrireJson('tenues', [...anciens, ...gens.map(g => g.cle)].slice(-400));
     const tirage = { date: Date.now(), passants: gens.map(g => g.texte), prompt: prompt(gens) };
     ecrireJson(HIST, [tirage, ...lireJson(HIST, [])].slice(0, MAX_HIST));
@@ -76,4 +104,5 @@
   const h = lireJson(HIST, []);
   if (h.length) { afficher(h[0]); etat(`Dernier tirage : ${dateCourte(h[0].date)}`); }
   dessinerHistorique();
+  dessinerCompteur();
 })();
