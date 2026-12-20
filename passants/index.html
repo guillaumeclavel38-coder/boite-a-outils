@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Générateur de passants</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icone-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../style.css">
+<script defer src="../app.js"></script>
+<script defer src="generateur.js"></script>
+<script defer src="page.js"></script>
+</head>
+<body><main>
+<a class="retour" href="../">← Outils</a>
+<h1>Générateur de passants <span class="hors-ligne" id="connexion"></span></h1>
+<p class="pale">Tire 4 passants au hasard (2 hommes, 2 femmes, de 16 à 80 ans) et copie le prompt pour Tripo. Marche sans connexion.</p>
+
+<button type="button" class="principal" id="tirer">Tirer 4 passants et copier</button>
+<span id="etat" role="status"></span>
+<ol class="passants" id="liste"></ol>
+<label for="texte">Prompt complet</label>
+<textarea id="texte" readonly placeholder="Le prompt apparaîtra ici après le tirage."></textarea>
+<div class="rangee"><button type="button" id="recopier" disabled>Copier à nouveau</button><button type="button" id="partager-texte" hidden>Envoyer le prompt…</button></div>
+
+<h2>Image de référence</h2>
+<div class="carte reference">
+  <img src="reference_passant.png" alt="Image de référence des passants : homme en chemise beige et pantalon bleu, pose A">
+  <div>
+    <p>À joindre dans Tripo avant de coller le prompt. Garder le nom <code>reference_passant.png</code> : il est écrit dans le prompt.</p>
+    <div class="rangee">
+      <a class="bouton" href="reference_passant.png" download="reference_passant.png">Enregistrer</a>
+      <button type="button" id="partager-image" hidden>Partager…</button>
+    </div>
+  </div>
+</div>
+
+<h2>Mode d'emploi</h2>
+<details open>
+<summary>Dans Tripo</summary>
+<ol>
+<li>Ouvrir un canvas dans Tripo et joindre <code>reference_passant.png</code>.</li>
+<li>Coller le prompt dans le chat de Tripo (le bouton jaune l'a déjà copié).</li>
+<li>Si l'agent montre un plan, vérifier qu'il annonce 4 images et aucune 3D, puis « Continue ». Il s'arrête après chaque image : « Continue » encore, jusqu'à la quatrième.</li>
+<li>S'il veut refaire une image déjà bonne : « Cette image est validée, passe au passant suivant. »</li>
+<li>Surveiller les crédits en haut : les images doivent rester à 0.</li>
+</ol>
+</details>
+<details>
+<summary>Sans connexion</summary>
+<p>Le tirage marche partout. Les tirages sont gardés dans l'historique ci-dessous : on peut en préparer plusieurs en déplacement et les coller dans Tripo plus tard, une fois connecté.</p>
+<p>Le téléphone retient les tenues déjà sorties pour ne pas les redonner. Cette mémoire est propre au téléphone : elle ne connaît pas les tirages faits sur le PC.</p>
+</details>
+
+<h2>Historique</h2>
+<div id="historique"><p class="pale">Aucun tirage pour l'instant.</p></div>
+</main></body>
+</html>
