@@ -1,6 +1,6 @@
 // Mode hors connexion. À chaque changement d'un fichier de l'appli, augmenter VERSION
 // et ajouter les nouveaux fichiers à FICHIERS : c'est ce qui déclenche la mise à jour sur le téléphone.
-const VERSION = 3;
+const VERSION = 4;
 const CACHE = 'boite-a-outils-v' + VERSION;
 const FICHIERS = [
   './', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
